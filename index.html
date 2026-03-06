@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<title>StyleAI – AI Fashion Assistant</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+/* ---------- GLOBAL ---------- */
+
+body{
+margin:0;
+font-family:"Poppins",Arial;
+background:linear-gradient(120deg,#5f6cff,#9a5cff);
+}
+
+/* ---------- HEADER ---------- */
+
+.header{
+height:70px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 40px;
+color:white;
+font-size:22px;
+font-weight:600;
+}
+
+/* ---------- LAYOUT ---------- */
+
+.main{
+display:grid;
+grid-template-columns:380px 1fr 420px;
+gap:25px;
+padding:30px;
+}
+
+/* ---------- CARD ---------- */
+
+.card{
+background:white;
+border-radius:16px;
+padding:25px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* ---------- FORM ---------- */
+
+label{
+font-size:14px;
+font-weight:600;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:5px;
+margin-bottom:15px;
+border-radius:8px;
+border:1px solid #ddd;
+font-size:14px;
+}
+
+button{
+width:100%;
+padding:14px;
+background:linear-gradient(135deg,#ff5f6d,#ffc371);
+border:none;
+border-radius:10px;
+font-size:15px;
+color:white;
+cursor:pointer;
+font-weight:600;
+}
+
+/* ---------- PREVIEW ---------- */
+
+.preview{
+text-align:center;
+}
+
+.preview img{
+width:90%;
+margin-top:20px;
+border-radius:12px;
+}
+
+/* ---------- CHATBOT ---------- */
+
+.chat-container{
+display:flex;
+flex-direction:column;
+height:500px;
+}
+
+#chatbox{
+flex:1;
+overflow-y:auto;
+padding:10px;
+background:#f9f9f9;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+/* CHAT BUBBLES */
+
+.msg{
+max-width:75%;
+padding:10px 14px;
+margin:6px 0;
+border-radius:12px;
+font-size:14px;
+line-height:1.4;
+}
+
+.user{
+background:#5f6cff;
+color:white;
+margin-left:auto;
+border-bottom-right-radius:4px;
+}
+
+.ai{
+background:#e9e9e9;
+margin-right:auto;
+border-bottom-left-radius:4px;
+}
+
+/* CHAT INPUT */
+
+.chat-input{
+display:flex;
+gap:10px;
+}
+
+.chat-input input{
+flex:1;
+padding:12px;
+border-radius:10px;
+border:1px solid #ddd;
+}
+
+.chat-input button{
+width:90px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<div>StyleAI</div>
+
+<div style="font-size:14px;">AI Powered Fashion Assistant</div>
+
+</div>
+
+<div class="main">
+
+<!-- FORM -->
+
+<div class="card">
+
+<h3>Generate Outfit</h3>
+
+<form action="/recommend" method="POST" enctype="multipart/form-data">
+
+<label>Gender</label>
+
+<select name="gender">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+
+<label>Occasion</label>
+
+<select name="occasion">
+<option value="party">Party</option>
+<option value="formal">Formal</option>
+<option value="casual">Casual</option>
+</select>
+
+<label>Preferred Color</label>
+
+<input type="text" name="color" placeholder="Enter color">
+
+<label>Height (cm)</label>
+
+<input type="number" name="height" placeholder="Enter height">
+
+<label>Upload Photo</label>
+
+<input type="file" name="photo" id="photoUpload" accept="image/*">
+
+<button type="submit">Generate AI Outfit</button>
+
+</form>
+
+</div>
+
+<!-- PREVIEW -->
+
+<div class="card preview">
+
+<h3>Preview</h3>
+
+<p>Upload your photo to preview</p>
+
+<img id="previewImage"
+src="https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=700&q=60">
+
+</div>
+
+<!-- CHATBOT -->
+
+<div class="card">
+
+<h3>AI Fashion Chatbot</h3>
+
+<div class="chat-container">
+
+<div id="chatbox"></div>
+
+<div class="chat-input">
+
+<input id="userInput" placeholder="Ask fashion advice...">
+
+<button onclick="sendMessage()">Send</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* IMAGE PREVIEW */
+
+const upload = document.getElementById("photoUpload")
+const preview = document.getElementById("previewImage")
+
+upload.addEventListener("change",function(){
+
+const file = this.files[0]
+
+if(file){
+
+const reader = new FileReader()
+
+reader.onload=function(e){
+
+preview.src=e.target.result
+
+}
+
+reader.readAsDataURL(file)
+
+}
+
+})
+
+/* CHATBOT */
+
+async function sendMessage(){
+
+const input=document.getElementById("userInput")
+const message=input.value.trim()
+
+if(message==="") return
+
+const chatbox=document.getElementById("chatbox")
+
+/* USER MESSAGE */
+
+chatbox.innerHTML+=`<div class="msg user">${message}</div>`
+
+input.value=""
+
+/* TYPING */
+
+chatbox.innerHTML+=`<div class="msg ai" id="typing">AI is typing...</div>`
+
+chatbox.scrollTop=chatbox.scrollHeight
+
+try{
+
+const response=await fetch("/chat",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({message:message})
+
+})
+
+const data=await response.json()
+
+const typing=document.getElementById("typing")
+if(typing) typing.remove()
+
+let reply=data.reply || "Sorry I couldn't generate advice."
+
+reply=reply.replace(/\n/g,"<br>")
+
+chatbox.innerHTML+=`<div class="msg ai">${reply}</div>`
+
+}catch{
+
+const typing=document.getElementById("typing")
+if(typing) typing.remove()
+
+chatbox.innerHTML += `<div class="ai-msg">${reply.replace(/\n/g,"<br>")}</div>`
+
+}
+
+chatbox.scrollTop=chatbox.scrollHeight
+
+}
+
+/* ENTER KEY */
+
+document.getElementById("userInput")
+.addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+e.preventDefault()
+sendMessage()
+}
+
+})
+
+</script>
+
+</body>
+</html>

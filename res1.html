@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>StyleAI Result</title>
+
+<style>
+
+body{
+font-family:"Poppins",Arial;
+background:linear-gradient(135deg,#6a11cb,#2575fc);
+display:flex;
+justify-content:center;
+align-items:flex-start;
+padding:40px;
+min-height:100vh;
+margin:0;
+}
+
+.card{
+background:white;
+padding:30px;
+border-radius:14px;
+width:700px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+.section-title{
+margin-top:25px;
+font-size:20px;
+font-weight:600;
+}
+
+.info{
+background:#f4f4f4;
+padding:10px;
+border-radius:6px;
+margin-bottom:10px;
+font-size:14px;
+}
+
+.colors{
+background:#e8f5e9;
+padding:10px;
+border-radius:6px;
+font-weight:bold;
+}
+
+.result{
+font-size:15px;
+line-height:1.6;
+white-space:pre-line;
+background:#fafafa;
+padding:10px;
+border-radius:6px;
+margin-top:10px;
+}
+
+.advice{
+background:#eef2ff;
+padding:12px;
+border-radius:6px;
+margin-top:10px;
+font-size:15px;
+line-height:1.6;
+}
+
+/* outfit gallery */
+
+.gallery{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+margin-top:10px;
+}
+
+.gallery img{
+width:200px;
+border-radius:10px;
+}
+
+/* virtual outfit */
+
+.virtual img{
+width:100%;
+border-radius:12px;
+margin-top:10px;
+}
+
+/* products */
+
+.products{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+margin-top:15px;
+}
+
+.product-card{
+width:160px;
+background:#fafafa;
+border-radius:10px;
+padding:10px;
+text-align:center;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.product-card img{
+width:100%;
+border-radius:8px;
+}
+
+.product-card p{
+font-size:14px;
+font-weight:600;
+}
+
+.product-card button{
+margin-top:6px;
+padding:8px;
+font-size:13px;
+background:#333;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+.product-card button:hover{
+background:#000;
+}
+
+button.main{
+width:100%;
+margin-top:30px;
+padding:14px;
+background:#333;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:15px;
+}
+
+button.main:hover{
+background:#000;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>AI Fashion Recommendation</h2>
+
+<div class="info"><b>Gender:</b> {{gender}}</div>
+<div class="info"><b>Occasion:</b> {{occasion}}</div>
+<div class="info"><b>Detected Clothing Color:</b> {{color}}</div>
+<div class="info"><b>Detected Skin Tone:</b> {{skin}}</div>
+<div class="info"><b>Height:</b> {{height}} cm</div>
+
+<hr>
+
+<div class="section-title">Outfit Ideas</div>
+
+<div class="gallery">
+{% for img in images %}
+<img src="{{img}}">
+{% endfor %}
+</div>
+
+<div class="result">
+{{outfit}}
+</div>
+
+
+<!-- NEW FEATURE -->
+<!-- AI Generated Outfit -->
+
+<div class="section-title">AI Generated Outfit</div>
+
+<div class="result">
+{{ ai_outfit | replace('\n','<br>') | safe }}
+</div>
+
+
+<div class="section-title">Recommended Colors</div>
+
+<div class="colors">
+{{ colors | join(', ') }}
+</div>
+
+<div class="section-title">Style Tip</div>
+
+<div class="info">
+{{style}}
+</div>
+
+
+<!-- IMPROVED AI ADVICE -->
+
+<div class="section-title">AI Fashion Advice</div>
+
+<div class="advice">
+{{ advice | replace('\n','<br>') | safe }}
+</div>
+
+
+<!-- AI VIRTUAL OUTFIT -->
+
+<div class="section-title">Virtual Outfit Preview</div>
+
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+
+<div>
+<p><b>Your Photo</b></p>
+<img src="{{ url_for('static', filename=user_photo) }}" style="width:250px;border-radius:10px;">
+</div>
+
+<div>
+<p><b>AI Outfit Suggestion</b></p>
+<img src="https://image.pollinations.ai/prompt/{{ virtual_prompt | urlencode }}?width=512&height=512&seed=1"
+style="width:250px;border-radius:10px;">
+</div>
+
+</div>
+<!-- SHOP PRODUCTS -->
+ <div class="section-title">Shop Similar Outfits</div>
+
+<div class="products">
+
+{% if products %}
+{% for item in products %}
+
+<div class="product-card">
+
+<img src="{{item.image}}" alt="product">
+
+<p>{{ item.name }}</p>
+
+<a href="{{item.link}}" target="_blank">
+<button>Buy on Myntra / Flipkart</button>
+</a>
+</div>
+
+{% endfor %}
+
+</div>
+
+
+
+<form action="/" method="get">
+
+<button class="main">Try Another Style</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
